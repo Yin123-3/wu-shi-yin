@@ -358,7 +358,7 @@
     // =========================================================================
     // 【三、後端 API 串接規格（嚴格鎖定，不可修改變數與欄位名稱）】
     // =========================================================================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwTL1Ot1QmPCmS4AA3faKV8i9sPd3x-4qXdMWxKFclJKIT0Fzf0ecqekU17ZSenDf8L/exec";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxgC3rDlA6Z-Rx3ePuskSeufhjCnuFhGj7ABW_aX89DgLeY4crRUFTlRSpyjxr4q3gH/exec";
 
     // 全域狀態管理
     let map = null;
@@ -730,7 +730,7 @@
     function renderPinGroups(pins) {
       const newGroups = groupNearbyPins(pins);
 
-      // 若目前有氣泡視窗正在開啟中，避免直接摧毀重建造成閱讀中斷；比對資料是否有變化
+      // 比對資料是否有變化，避免無變動時重建 DOM 閃爍
       const newSignature = JSON.stringify(
         newGroups.map((g) => ({
           lat: g.lat,
