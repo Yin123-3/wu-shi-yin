@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pen</title>
+  </head>
+  <body>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今天吃什麼？ - 揪團決定神仙美食</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 45%, #FEF3C7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 選擇卡片與滑鼠懸停動畫 */
+    .food-card {
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .food-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 35px -10px rgba(234, 88, 12, 0.25);
+      border-color: #fb923c;
+    }
+    .food-card:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    /* 卡片進場動畫 */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* VS 呼吸燈動畫 */
+    @keyframes pulse-vs {
+      0%, 100% { transform: scale(1) rotate(-3deg); }
+      50% { transform: scale(1.1) rotate(3deg); }
+    }
+    .vs-badge {
+      animation: pulse-vs 2s ease-in-out infinite;
+    }
+
+    /* 彩帶 / 紙花動畫 (Confetti) */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      z-index: 50;
+      pointer-events: none;
+      border-radius: 2px;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0.2;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 text-stone-800">
+
+  <!-- 主容器 -->
+  <div class="w-full max-w-4xl mx-auto">
+
+    <!-- 標題區域 -->
+    <header class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center gap-2 bg-orange-100 text-orange-700 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full shadow-sm mb-3 border border-orange-200">
+        <span>🍽️</span>
+        <span>美食單淘汰對決賽</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-amber-500 to-rose-500 drop-shadow-sm">
+        今天吃什麼？
+      </h1>
+      <p class="text-stone-600 text-sm sm:text-base mt-2 font-medium">
+        揪團決定神仙美食・選擇障礙終結者 ✨
+      </p>
+    </header>
+
+    <!-- 遊戲畫面 (進行中) -->
+    <main id="game-screen" class="w-full">
+      <!-- 進度條 -->
+      <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 shadow-sm border border-orange-100 mb-6">
+        <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-stone-600 mb-2">
+          <span id="round-label" class="text-orange-600 flex items-center gap-1.5">
+            🔥 預賽（八強賽）
+          </span>
+          <span id="match-progress" class="bg-orange-50 text-orange-700 px-2.5 py-0.5 rounded-full border border-orange-200">
+            第 1 / 4 場
+          </span>
+        </div>
+        <div class="w-full h-3 bg-orange-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-500 ease-out" style="width: 14%;"></div>
+        </div>
+      </div>
+
+      <!-- 對決區域 (左 vs 右) -->
+      <div class="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8 items-stretch">
+
+        <!-- 左邊卡片 -->
+        <button id="card-left" onclick="selectOption(0)" class="food-card animate-pop-in bg-white rounded-3xl p-6 sm:p-8 shadow-md border-4 border-white flex flex-col items-center text-center cursor-pointer focus:outline-none focus:ring-4 focus:ring-orange-300">
+          <div id="img-left" class="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-orange-50 flex items-center justify-center text-6xl sm:text-7xl shadow-inner mb-5 overflow-hidden border-2 border-orange-100">
+          </div>
+          <span id="tag-left" class="text-xs font-bold uppercase tracking-wider text-orange-500 bg-orange-50 px-3 py-1 rounded-full mb-2">
+          </span>
+          <h2 id="name-left" class="text-xl sm:text-2xl font-black text-stone-800 mb-2">
+          </h2>
+          <p id="desc-left" class="text-sm text-stone-500 leading-relaxed mb-5">
+          </p>
+          <span class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-2.5 rounded-full shadow-sm">
+            就決定是你了！ 👉
+          </span>
+        </button>
+
+        <!-- 中間 VS 徽章 -->
+        <div class="vs-badge absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-rose-500 to-orange-500 text-white font-black text-xl sm:text-2xl flex items-center justify-center shadow-lg border-4 border-white pointer-events-none">
+          VS
+        </div>
+
+        <!-- 右邊卡片 -->
+        <button id="card-right" onclick="selectOption(1)" class="food-card animate-pop-in bg-white rounded-3xl p-6 sm:p-8 shadow-md border-4 border-white flex flex-col items-center text-center cursor-pointer focus:outline-none focus:ring-4 focus:ring-rose-300">
+          <div id="img-right" class="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-rose-50 flex items-center justify-center text-6xl sm:text-7xl shadow-inner mb-5 overflow-hidden border-2 border-rose-100">
+          </div>
+          <span id="tag-right" class="text-xs font-bold uppercase tracking-wider text-rose-500 bg-rose-50 px-3 py-1 rounded-full mb-2">
+          </span>
+          <h2 id="name-right" class="text-xl sm:text-2xl font-black text-stone-800 mb-2">
+          </h2>
+          <p id="desc-right" class="text-sm text-stone-500 leading-relaxed mb-5">
+          </p>
+          <span class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-white bg-gradient-to-r from-rose-500 to-orange-500 px-6 py-2.5 rounded-full shadow-sm">
+            👈 投給這一道！
+          </span>
+        </button>
+
+      </div>
+
+      <p class="text-center text-xs text-stone-400 mt-6 font-medium">
+        點擊你更想吃的那一張卡片，淘汰另一道美食！
+      </p>
+    </main>
+
+    <!-- 結果畫面 (冠軍出爐) -->
+    <section id="result-screen" class="hidden animate-pop-in w-full max-w-xl mx-auto">
+      <div class="bg-white/95 backdrop-blur-md rounded-3xl p-8 sm:p-10 shadow-xl border-4 border-amber-300 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 font-black text-sm px-4 py-1.5 rounded-full mb-4 shadow-sm">
+          👑 本日美食總冠軍 👑
+        </div>
+
+        <div id="winner-img" class="w-36 h-36 sm:w-44 sm:h-44 mx-auto rounded-full bg-gradient-to-br from-amber-50 to-orange-100 flex items-center justify-center text-7xl sm:text-8xl shadow-md border-4 border-amber-200 mb-5 overflow-hidden">
+        </div>
+
+        <h2 id="winner-name" class="text-3xl sm:text-4xl font-black text-orange-600 mb-3">
+        </h2>
+
+        <p id="winner-desc" class="text-stone-600 text-sm sm:text-base mb-4">
+        </p>
+
+        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 mb-7">
+          <p id="winner-quote" class="text-orange-700 font-bold text-base sm:text-lg">
+            「就決定是它了！快換衣服出門吃飯吧！」
+          </p>
+        </div>
+
+        <button onclick="restartGame()" class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-black text-base px-8 py-3.5 rounded-full shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+          🔄 再玩一次
+        </button>
+      </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="text-center text-xs text-stone-400 mt-8">
+      揪團美食投票器・告別「隨便」與「都可以」 🎉
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 美食清單資料 (可直接在此修改名稱、描述、Emoji 或填入圖片網址 image)
+    // =========================================================================
+    const FOOD_LIST = [
+      {
+        id: 1,
+        name: "四川麻辣鍋",
+        tag: "重口味",
+        emoji: "🍲",
+        image: "", // 填入圖片網址可取代 Emoji，例如: "https://..."
+        desc: "又麻又辣超過癮，吹冷氣吃火鍋最爽！"
+      },
+      {
+        id: 2,
+        name: "日式燒肉 BBQ",
+        tag: "肉食控",
+        emoji: "🥩",
+        image: "",
+        desc: "滋滋作響的烤肉香，一口肉一口飲料絕配！"
+      },
+      {
+        id: 3,
+        name: "黑糖珍珠鮮奶",
+        tag: "手搖飲",
+        emoji: "🧋",
+        image: "",
+        desc: "熱量是什麼？能吃嗎？喝下去整個人都快樂了！"
+      },
+      {
+        id: 4,
+        name: "熱帶水果茶",
+        tag: "清爽系",
+        emoji: "🍹",
+        image: "",
+        desc: "酸甜解膩又消暑，喝起來完全沒罪惡感！"
+      },
+      {
+        id: 5,
+        name: "香辣脆皮炸雞",
+        tag: "邪惡美食",
+        emoji: "🍗",
+        image: "",
+        desc: "外皮酥脆、內裡爆汁，咔滋咔滋停不下來！"
+      },
+      {
+        id: 6,
+        name: "牽絲起司披薩",
+        tag: "聚餐必備",
+        emoji: "🍕",
+        image: "",
+        desc: "牽絲越長心情越好，分著吃感情更升溫！"
+      },
+      {
+        id: 7,
+        name: "越南排骨碎米飯",
+        tag: "飽足感",
+        emoji: "🍛",
+        image: "",
+        desc: "香噴噴烤排骨配上荷包蛋，簡單卻超滿足！"
+      },
+      {
+        id: 8,
+        name: "越式炸豆腐米線",
+        tag: "特色料理",
+        emoji: "🥢",
+        image: "",
+        desc: "酥脆豆腐配濃郁沾醬，吃過一次就念念不忘！"
+      }
+    ];
+
+    // 獲勝時隨機顯示的趣味結語
+    const WINNER_QUOTES = [
+      "「就決定是它了！快換衣服出門吃飯吧！」",
+      "「民意如山不可違，現在馬上訂位／點外送！」",
+      "「別再說隨便了，今晚的贏家就是這一道！」",
+      "「減肥是明天的事，今天先好好犒賞自己！」",
+      "「美食雷達鎖定目標，出發！」"
+    ];
+
+    // 遊戲狀態變數
+    let currentRoundItems = []; // 本輪參賽名單
+    let nextRoundItems = [];    // 晉級下一輪名單
+    let matchIndex = 0;         // 本輪目前第幾場對決
+    let totalMatchesPlayed = 0; // 總共已玩幾場 (8強賽共 7 場)
+    const totalMatches = FOOD_LIST.length - 1;
+
+    // 啟動 / 重置遊戲
+    function startGame() {
+      currentRoundItems = [...FOOD_LIST];
+      nextRoundItems = [];
+      matchIndex = 0;
+      totalMatchesPlayed = 0;
+
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+
+      renderCurrentMatch();
+    }
+
+    // 取得本輪階段名稱
+    function getRoundName(count) {
+      if (count === 8) return "🔥 預賽（八強賽）";
+      if (count === 4) return "⚡ 準決賽（四強賽）";
+      if (count === 2) return "🏆 總決賽";
+      return "對決賽";
+    }
+
+    // 渲染圖片或 Emoji
+    function renderVisual(containerId, item) {
+      const el = document.getElementById(containerId);
+      if (item.image && item.image.trim() !== "") {
+        el.innerHTML = `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />`;
+      } else {
+        el.textContent = item.emoji;
+      }
+    }
+
+    // 顯示目前對決的兩張卡片
+    function renderCurrentMatch() {
+      const leftItem = currentRoundItems[matchIndex * 2];
+      const rightItem = currentRoundItems[matchIndex * 2 + 1];
+
+      // 更新進度文字與進度條
+      const totalInRound = currentRoundItems.length / 2;
+      document.getElementById("round-label").textContent = getRoundName(currentRoundItems.length);
+      document.getElementById("match-progress").textContent = `第 ${matchIndex + 1} / ${totalInRound} 場`;
+
+      const percent = Math.round(((totalMatchesPlayed + 1) / totalMatches) * 100);
+      document.getElementById("progress-bar").style.width = `${percent}%`;
+
+      // 更新左邊卡片
+      renderVisual("img-left", leftItem);
+      document.getElementById("tag-left").textContent = leftItem.tag;
+      document.getElementById("name-left").textContent = leftItem.name;
+      document.getElementById("desc-left").textContent = leftItem.desc;
+
+      // 更新右邊卡片
+      renderVisual("img-right", rightItem);
+      document.getElementById("tag-right").textContent = rightItem.tag;
+      document.getElementById("name-right").textContent = rightItem.name;
+      document.getElementById("desc-right").textContent = rightItem.desc;
+
+      // 重新觸發進場動畫
+      const cardLeft = document.getElementById("card-left");
+      const cardRight = document.getElementById("card-right");
+      cardLeft.classList.remove("animate-pop-in");
+      cardRight.classList.remove("animate-pop-in");
+      void cardLeft.offsetWidth;
+      void cardRight.offsetWidth;
+      cardLeft.classList.add("animate-pop-in");
+      cardRight.classList.add("animate-pop-in");
+    }
+
+    // 玩家點擊選擇其中一張卡片 (side: 0 為左, 1 為右)
+    function selectOption(side) {
+      const winner = currentRoundItems[matchIndex * 2 + side];
+      nextRoundItems.push(winner);
+      matchIndex++;
+      totalMatchesPlayed++;
+
+      // 檢查本輪是否全部比完
+      if (matchIndex * 2 >= currentRoundItems.length) {
+        if (nextRoundItems.length === 1) {
+          // 冠軍誕生！
+          showWinner(nextRoundItems[0]);
+          return;
+        }
+        // 進入下一輪
+        currentRoundItems = [...nextRoundItems];
+        nextRoundItems = [];
+        matchIndex = 0;
+      }
+
+      renderCurrentMatch();
+    }
+
+    // 顯示冠軍結果畫面與彩帶效果
+    function showWinner(winner) {
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+
+      renderVisual("winner-img", winner);
+      document.getElementById("winner-name").textContent = winner.name;
+      document.getElementById("winner-desc").textContent = winner.desc;
+
+      const randomQuote = WINNER_QUOTES[Math.floor(Math.random() * WINNER_QUOTES.length)];
+      document.getElementById("winner-quote").textContent = randomQuote;
+
+      launchConfetti();
+    }
+
+    // 簡單彩帶 (Confetti) 動畫
+    function launchConfetti() {
+      const colors = ["#f97316", "#f59e0b", "#ef4444", "#ec4899", "#10b981", "#3b82f6"];
+      for (let i = 0; i < 65; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.width = (Math.random() * 8 + 6) + "px";
+        confetti.style.height = (Math.random() * 8 + 6) + "px";
+        confetti.style.animationDuration = (Math.random() * 2.5 + 2) + "s";
+        confetti.style.animationDelay = (Math.random() * 0.6) + "s";
+        document.body.appendChild(confetti);
+
+        setTimeout(() => confetti.remove(), 5200);
+      }
+    }
+
+    // 重新開始
+    function restartGame() {
+      startGame();
+    }
+
+    // 網頁載入完成後自動開始
+    window.addEventListener("DOMContentLoaded", startGame);
+  </script>
+</body>
+</html>
