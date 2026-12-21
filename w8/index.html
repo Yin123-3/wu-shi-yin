@@ -16,7 +16,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>今天吃什麼？ - 揪團決定神仙美食</title>
+  <title>今天吃什麼？ - 美食大對決</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans TC -->
@@ -26,399 +26,515 @@
   <style>
     body {
       font-family: 'Noto Sans TC', sans-serif;
-      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 45%, #FEF3C7 100%);
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 50%, #FEF3C7 100%);
       min-height: 100vh;
-      overflow-x: hidden;
     }
-
-    /* 選擇卡片與滑鼠懸停動畫 */
-    .food-card {
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      position: relative;
-      overflow: hidden;
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 32px rgba(234, 88, 12, 0.12);
     }
-    .food-card:hover {
-      transform: translateY(-8px) scale(1.02);
-      box-shadow: 0 20px 35px -10px rgba(234, 88, 12, 0.25);
-      border-color: #fb923c;
+    .vote-card {
+      transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
-    .food-card:active {
-      transform: translateY(-2px) scale(0.98);
+    .vote-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 28px rgba(234, 88, 12, 0.18);
     }
-
-    /* 卡片進場動畫 */
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.85) translateY(20px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
+    .vote-card:active {
+      transform: scale(0.98);
     }
-    .animate-pop-in {
-      animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* VS 呼吸燈動畫 */
-    @keyframes pulse-vs {
-      0%, 100% { transform: scale(1) rotate(-3deg); }
-      50% { transform: scale(1.1) rotate(3deg); }
-    }
-    .vs-badge {
-      animation: pulse-vs 2s ease-in-out infinite;
-    }
-
-    /* 彩帶 / 紙花動畫 (Confetti) */
-    .confetti {
-      position: fixed;
-      width: 10px;
-      height: 10px;
-      top: -10px;
-      z-index: 50;
-      pointer-events: none;
-      border-radius: 2px;
-      animation: fall linear forwards;
-    }
-    @keyframes fall {
-      0% {
-        transform: translateY(0) rotate(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(105vh) rotate(720deg);
-        opacity: 0.2;
-      }
+    .bar-fill {
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-center p-4 sm:p-6 text-stone-800">
+<body class="text-stone-800 pb-12">
 
-  <!-- 主容器 -->
-  <div class="w-full max-w-4xl mx-auto">
-
-    <!-- 標題區域 -->
-    <header class="text-center mb-6 sm:mb-8">
-      <div class="inline-flex items-center gap-2 bg-orange-100 text-orange-700 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full shadow-sm mb-3 border border-orange-200">
-        <span>🍽️</span>
-        <span>美食單淘汰對決賽</span>
-      </div>
-      <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-amber-500 to-rose-500 drop-shadow-sm">
-        今天吃什麼？
-      </h1>
-      <p class="text-stone-600 text-sm sm:text-base mt-2 font-medium">
-        揪團決定神仙美食・選擇障礙終結者 ✨
-      </p>
-    </header>
-
-    <!-- 遊戲畫面 (進行中) -->
-    <main id="game-screen" class="w-full">
-      <!-- 進度條 -->
-      <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 shadow-sm border border-orange-100 mb-6">
-        <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-stone-600 mb-2">
-          <span id="round-label" class="text-orange-600 flex items-center gap-1.5">
-            🔥 預賽（八強賽）
-          </span>
-          <span id="match-progress" class="bg-orange-50 text-orange-700 px-2.5 py-0.5 rounded-full border border-orange-200">
-            第 1 / 4 場
-          </span>
-        </div>
-        <div class="w-full h-3 bg-orange-100 rounded-full overflow-hidden">
-          <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-500 ease-out" style="width: 14%;"></div>
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-orange-100 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🍲</span>
+        <div>
+          <h1 class="font-black text-base sm:text-lg text-orange-600 leading-tight">今天吃什麼？</h1>
+          <p class="text-[11px] text-stone-500 font-medium">美食大對決 • 即時連線投票</p>
         </div>
       </div>
 
-      <!-- 對決區域 (左 vs 右) -->
-      <div class="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8 items-stretch">
+      <div class="flex items-center gap-2">
+        <span id="sync-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+          測試模式 (本機)
+        </span>
+        <button id="header-share-btn" onclick="shareRoomLink()" class="hidden text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white px-3 py-1.5 rounded-full shadow-sm active:scale-95 transition">
+          🔗 分享連結
+        </button>
+      </div>
+    </div>
+  </header>
 
-        <!-- 左邊卡片 -->
-        <button id="card-left" onclick="selectOption(0)" class="food-card animate-pop-in bg-white rounded-3xl p-6 sm:p-8 shadow-md border-4 border-white flex flex-col items-center text-center cursor-pointer focus:outline-none focus:ring-4 focus:ring-orange-300">
-          <div id="img-left" class="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-orange-50 flex items-center justify-center text-6xl sm:text-7xl shadow-inner mb-5 overflow-hidden border-2 border-orange-100">
-          </div>
-          <span id="tag-left" class="text-xs font-bold uppercase tracking-wider text-orange-500 bg-orange-50 px-3 py-1 rounded-full mb-2">
-          </span>
-          <h2 id="name-left" class="text-xl sm:text-2xl font-black text-stone-800 mb-2">
-          </h2>
-          <p id="desc-left" class="text-sm text-stone-500 leading-relaxed mb-5">
-          </p>
-          <span class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-2.5 rounded-full shadow-sm">
-            就決定是你了！ 👉
-          </span>
+  <main class="max-w-3xl mx-auto px-4 pt-6">
+
+    <!-- 1. 加入房間畫面 -->
+    <section id="login-view" class="glass-card rounded-3xl p-6 sm:p-8 max-w-md mx-auto mt-4">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 mx-auto bg-orange-100 rounded-2xl flex items-center justify-center text-4xl mb-3 shadow-inner">
+          🥢
+        </div>
+        <h2 class="text-2xl font-black text-stone-800">加入美食投票局</h2>
+        <p class="text-sm text-stone-500 mt-1">輸入暱稱即可與好友各自用手機同步投票！</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">你的暱稱</label>
+          <input id="player-name" type="text" placeholder="例如：小明、小華、阿美..."
+            class="w-full px-4 py-3 rounded-2xl bg-orange-50/70 border border-orange-200 focus:outline-none focus:ring-2 focus:ring-orange-400 text-base font-semibold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">房間代碼（可自訂或輸入朋友的代碼）</label>
+          <input id="room-code" type="text" placeholder="例如：EAT888"
+            class="w-full px-4 py-3 rounded-2xl bg-orange-50/70 border border-orange-200 focus:outline-none focus:ring-2 focus:ring-orange-400 text-base font-semibold uppercase" />
+        </div>
+
+        <button onclick="enterRoom()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-black text-base shadow-lg active:scale-95 transition">
+          🚀 立刻進入投票
         </button>
 
-        <!-- 中間 VS 徽章 -->
-        <div class="vs-badge absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-rose-500 to-orange-500 text-white font-black text-xl sm:text-2xl flex items-center justify-center shadow-lg border-4 border-white pointer-events-none">
-          VS
-        </div>
-
-        <!-- 右邊卡片 -->
-        <button id="card-right" onclick="selectOption(1)" class="food-card animate-pop-in bg-white rounded-3xl p-6 sm:p-8 shadow-md border-4 border-white flex flex-col items-center text-center cursor-pointer focus:outline-none focus:ring-4 focus:ring-rose-300">
-          <div id="img-right" class="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-rose-50 flex items-center justify-center text-6xl sm:text-7xl shadow-inner mb-5 overflow-hidden border-2 border-rose-100">
-          </div>
-          <span id="tag-right" class="text-xs font-bold uppercase tracking-wider text-rose-500 bg-rose-50 px-3 py-1 rounded-full mb-2">
-          </span>
-          <h2 id="name-right" class="text-xl sm:text-2xl font-black text-stone-800 mb-2">
-          </h2>
-          <p id="desc-right" class="text-sm text-stone-500 leading-relaxed mb-5">
-          </p>
-          <span class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-white bg-gradient-to-r from-rose-500 to-orange-500 px-6 py-2.5 rounded-full shadow-sm">
-            👈 投給這一道！
-          </span>
-        </button>
-
-      </div>
-
-      <p class="text-center text-xs text-stone-400 mt-6 font-medium">
-        點擊你更想吃的那一張卡片，淘汰另一道美食！
-      </p>
-    </main>
-
-    <!-- 結果畫面 (冠軍出爐) -->
-    <section id="result-screen" class="hidden animate-pop-in w-full max-w-xl mx-auto">
-      <div class="bg-white/95 backdrop-blur-md rounded-3xl p-8 sm:p-10 shadow-xl border-4 border-amber-300 text-center relative overflow-hidden">
-        <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 font-black text-sm px-4 py-1.5 rounded-full mb-4 shadow-sm">
-          👑 本日美食總冠軍 👑
-        </div>
-
-        <div id="winner-img" class="w-36 h-36 sm:w-44 sm:h-44 mx-auto rounded-full bg-gradient-to-br from-amber-50 to-orange-100 flex items-center justify-center text-7xl sm:text-8xl shadow-md border-4 border-amber-200 mb-5 overflow-hidden">
-        </div>
-
-        <h2 id="winner-name" class="text-3xl sm:text-4xl font-black text-orange-600 mb-3">
-        </h2>
-
-        <p id="winner-desc" class="text-stone-600 text-sm sm:text-base mb-4">
-        </p>
-
-        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 mb-7">
-          <p id="winner-quote" class="text-orange-700 font-bold text-base sm:text-lg">
-            「就決定是它了！快換衣服出門吃飯吧！」
-          </p>
-        </div>
-
-        <button onclick="restartGame()" class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-black text-base px-8 py-3.5 rounded-full shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 active:scale-95 cursor-pointer">
-          🔄 再玩一次
+        <button onclick="shareRoomLink()" class="w-full py-3 rounded-2xl bg-white border-2 border-orange-200 text-orange-600 hover:bg-orange-50 font-bold text-sm active:scale-95 transition">
+          🔗 複製房間連結傳給朋友
         </button>
       </div>
     </section>
 
-    <!-- 頁尾 -->
-    <footer class="text-center text-xs text-stone-400 mt-8">
-      揪團美食投票器・告別「隨便」與「都可以」 🎉
-    </footer>
-  </div>
+    <!-- 2. 主投票畫面 -->
+    <section id="vote-view" class="hidden space-y-5">
 
-  <script>
+      <!-- 玩家與房間資訊列 -->
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-stone-500 font-medium">哈囉，<strong id="display-user" class="text-orange-600">---</strong></p>
+          <p class="text-xs text-stone-500 font-medium">房間代碼：<strong id="display-room" class="text-stone-800 uppercase">---</strong></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openManageModal()" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 px-3 py-2 rounded-xl transition">
+            ✏️ 新增／管理菜色
+          </button>
+          <button onclick="leaveRoom()" class="text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 px-3 py-2 rounded-xl transition">
+            切換房間
+          </button>
+        </div>
+      </div>
+
+      <!-- VS 對決清單 -->
+      <div id="matches-container" class="space-y-5">
+        <!-- JS 會自動渲染每一組對決 -->
+      </div>
+
+      <!-- 結算按鈕 -->
+      <div class="pt-2">
+        <button onclick="showFinalResult()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-lg shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+          🏆 查看最高票＆正式拍板！
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. 結算彈窗 (拍板定案) -->
+    <section id="result-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-300 relative">
+        <div class="text-5xl mb-2">🎉</div>
+        <p class="text-xs font-black uppercase tracking-wider text-amber-600 bg-amber-100 inline-block px-3 py-1 rounded-full mb-3">
+          本團最終拍板結果
+        </p>
+        <div id="winner-emoji" class="text-6xl my-2">🍲</div>
+        <h2 id="winner-title" class="text-2xl sm:text-3xl font-black text-orange-600">---</h2>
+        <p id="winner-votes" class="text-sm font-bold text-stone-500 mt-1">共 0 票</p>
+        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 my-4">
+          <p id="winner-joke" class="text-orange-700 font-bold text-base"></p>
+        </div>
+
+        <div id="summary-list" class="text-left text-xs space-y-1.5 max-h-40 overflow-y-auto bg-stone-50 p-3 rounded-xl mb-5 border border-stone-200">
+        </div>
+
+        <button onclick="closeResultModal()" class="w-full py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black shadow-md active:scale-95 transition">
+          關閉並繼續投票
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. 新增／管理菜色彈窗 -->
+    <section id="manage-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-black text-stone-800">新增美食對決組合</h3>
+          <button onclick="closeManageModal()" class="text-stone-400 hover:text-stone-700 text-xl font-bold">✕</button>
+        </div>
+
+        <div class="space-y-3 mb-5">
+          <input id="new-left-name" type="text" placeholder="選項 A 名稱（例如：牛肉麵）" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          <input id="new-left-emoji" type="text" placeholder="選項 A Emoji（例如：🍜）" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          <hr class="border-stone-200" />
+          <input id="new-right-name" type="text" placeholder="選項 B 名稱（例如：滷肉飯）" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          <input id="new-right-emoji" type="text" placeholder="選項 B Emoji（例如：🍚）" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          <button onclick="addNewMatch()" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow active:scale-95 transition">
+            ➕ 新增這組對決
+          </button>
+        </div>
+
+        <button onclick="resetAllVotes()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs border border-rose-200 transition">
+          🗑️ 清空本房間所有投票紀錄
+        </button>
+      </div>
+    </section>
+
+    <!-- 提示訊息 Toast -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+    </div>
+
+  </main>
+
+  <!-- Firebase SDK (v10 Modular) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
     // =========================================================================
-    // 美食清單資料 (可直接在此修改名稱、描述、Emoji 或填入圖片網址 image)
+    // 1. Firebase 設定（請貼上你的 Firebase Console 設定）
     // =========================================================================
-    const FOOD_LIST = [
+    const FIREBASE_CONFIG = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
+
+    // =========================================================================
+    // 2. 預設對決美食清單（可直接在此修改名稱與 Emoji）
+    // =========================================================================
+    const DEFAULT_MATCHES = [
       {
-        id: 1,
-        name: "四川麻辣鍋",
-        tag: "重口味",
-        emoji: "🍲",
-        image: "", // 填入圖片網址可取代 Emoji，例如: "https://..."
-        desc: "又麻又辣超過癮，吹冷氣吃火鍋最爽！"
+        id: "m1",
+        a: { name: "四川麻辣鍋", emoji: "🍲" },
+        b: { name: "日式燒肉 BBQ", emoji: "🥩" }
       },
       {
-        id: 2,
-        name: "日式燒肉 BBQ",
-        tag: "肉食控",
-        emoji: "🥩",
-        image: "",
-        desc: "滋滋作響的烤肉香，一口肉一口飲料絕配！"
+        id: "m2",
+        a: { name: "黑糖珍珠奶茶", emoji: "🧋" },
+        b: { name: "熱帶水果茶", emoji: "🍹" }
       },
       {
-        id: 3,
-        name: "黑糖珍珠鮮奶",
-        tag: "手搖飲",
-        emoji: "🧋",
-        image: "",
-        desc: "熱量是什麼？能吃嗎？喝下去整個人都快樂了！"
+        id: "m3",
+        a: { name: "香辣脆皮炸雞", emoji: "🍗" },
+        b: { name: "牽絲起司披薩", emoji: "🍕" }
       },
       {
-        id: 4,
-        name: "熱帶水果茶",
-        tag: "清爽系",
-        emoji: "🍹",
-        image: "",
-        desc: "酸甜解膩又消暑，喝起來完全沒罪惡感！"
-      },
-      {
-        id: 5,
-        name: "香辣脆皮炸雞",
-        tag: "邪惡美食",
-        emoji: "🍗",
-        image: "",
-        desc: "外皮酥脆、內裡爆汁，咔滋咔滋停不下來！"
-      },
-      {
-        id: 6,
-        name: "牽絲起司披薩",
-        tag: "聚餐必備",
-        emoji: "🍕",
-        image: "",
-        desc: "牽絲越長心情越好，分著吃感情更升溫！"
-      },
-      {
-        id: 7,
-        name: "越南排骨碎米飯",
-        tag: "飽足感",
-        emoji: "🍛",
-        image: "",
-        desc: "香噴噴烤排骨配上荷包蛋，簡單卻超滿足！"
-      },
-      {
-        id: 8,
-        name: "越式炸豆腐米線",
-        tag: "特色料理",
-        emoji: "🥢",
-        image: "",
-        desc: "酥脆豆腐配濃郁沾醬，吃過一次就念念不忘！"
+        id: "m4",
+        a: { name: "越南排骨碎米飯", emoji: "🍛" },
+        b: { name: "越式炸豆腐米線", emoji: "🥢" }
       }
     ];
 
-    // 獲勝時隨機顯示的趣味結語
-    const WINNER_QUOTES = [
-      "「就決定是它了！快換衣服出門吃飯吧！」",
-      "「民意如山不可違，現在馬上訂位／點外送！」",
-      "「別再說隨便了，今晚的贏家就是這一道！」",
-      "「減肥是明天的事，今天先好好犒賞自己！」",
-      "「美食雷達鎖定目標，出發！」"
-    ];
+    // 應用程式狀態
+    const isFirebaseConfigured = !FIREBASE_CONFIG.apiKey.includes("PASTE_YOUR");
+    let db = null;
+    let unsubscribeSnapshot = null;
 
-    // 遊戲狀態變數
-    let currentRoundItems = []; // 本輪參賽名單
-    let nextRoundItems = [];    // 晉級下一輪名單
-    let matchIndex = 0;         // 本輪目前第幾場對決
-    let totalMatchesPlayed = 0; // 總共已玩幾場 (8強賽共 7 場)
-    const totalMatches = FOOD_LIST.length - 1;
+    let currentUser = "";
+    let currentRoom = "";
+    let roomData = { matches: DEFAULT_MATCHES, votes: {} };
 
-    // 啟動 / 重置遊戲
-    function startGame() {
-      currentRoundItems = [...FOOD_LIST];
-      nextRoundItems = [];
-      matchIndex = 0;
-      totalMatchesPlayed = 0;
-
-      document.getElementById("result-screen").classList.add("hidden");
-      document.getElementById("game-screen").classList.remove("hidden");
-
-      renderCurrentMatch();
+    // 初始化 Firebase
+    if (isFirebaseConfigured) {
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getFirestore(app);
+        const badge = document.getElementById("sync-badge");
+        badge.textContent = "🟢 Firebase 即時同步";
+        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+      } catch (e) {
+        console.error("Firebase init error:", e);
+      }
     }
 
-    // 取得本輪階段名稱
-    function getRoundName(count) {
-      if (count === 8) return "🔥 預賽（八強賽）";
-      if (count === 4) return "⚡ 準決賽（四強賽）";
-      if (count === 2) return "🏆 總決賽";
-      return "對決賽";
+    // 自動讀取網址參數 ?room=ABC
+    const params = new URLSearchParams(window.location.search);
+    const roomFromUrl = params.get("room");
+    if (roomFromUrl) {
+      document.getElementById("room-code").value = roomFromUrl.toUpperCase();
     }
 
-    // 渲染圖片或 Emoji
-    function renderVisual(containerId, item) {
-      const el = document.getElementById(containerId);
-      if (item.image && item.image.trim() !== "") {
-        el.innerHTML = `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />`;
+    // 顯示 Toast 提示
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      setTimeout(() => toast.classList.add("opacity-0"), 2500);
+    }
+
+    // 進入房間
+    window.enterRoom = async function () {
+      const nameInput = document.getElementById("player-name").value.trim();
+      let roomInput = document.getElementById("room-code").value.trim().toUpperCase();
+
+      if (!nameInput) {
+        showToast("請先輸入你的暱稱喔！");
+        return;
+      }
+      if (!roomInput) {
+        roomInput = "EAT" + Math.floor(100 + Math.random() * 900);
+        document.getElementById("room-code").value = roomInput;
+      }
+
+      currentUser = nameInput;
+      currentRoom = roomInput;
+
+      document.getElementById("display-user").textContent = currentUser;
+      document.getElementById("display-room").textContent = currentRoom;
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("vote-view").classList.remove("hidden");
+      document.getElementById("header-share-btn").classList.remove("hidden");
+
+      const newUrl = `${window.location.origin}${window.location.pathname}?room=${currentRoom}`;
+      window.history.replaceState({}, "", newUrl);
+
+      if (db) {
+        await subscribeFirestoreRoom(currentRoom);
       } else {
-        el.textContent = item.emoji;
+        loadLocalRoom();
       }
-    }
+    };
 
-    // 顯示目前對決的兩張卡片
-    function renderCurrentMatch() {
-      const leftItem = currentRoundItems[matchIndex * 2];
-      const rightItem = currentRoundItems[matchIndex * 2 + 1];
+    window.leaveRoom = function () {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      document.getElementById("vote-view").classList.add("hidden");
+      document.getElementById("header-share-btn").classList.add("hidden");
+      document.getElementById("login-view").classList.remove("hidden");
+    };
 
-      // 更新進度文字與進度條
-      const totalInRound = currentRoundItems.length / 2;
-      document.getElementById("round-label").textContent = getRoundName(currentRoundItems.length);
-      document.getElementById("match-progress").textContent = `第 ${matchIndex + 1} / ${totalInRound} 場`;
+    // 分享房間連結
+    window.shareRoomLink = function () {
+      const room = currentRoom || document.getElementById("room-code").value.trim().toUpperCase() || ("EAT" + Math.floor(100 + Math.random() * 900));
+      const shareUrl = `${window.location.origin}${window.location.pathname}?room=${room}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl).then(() => showToast(`已複製房間 ${room} 連結！`));
+      } else {
+        prompt("複製此連結傳給好友：", shareUrl);
+      }
+    };
 
-      const percent = Math.round(((totalMatchesPlayed + 1) / totalMatches) * 100);
-      document.getElementById("progress-bar").style.width = `${percent}%`;
-
-      // 更新左邊卡片
-      renderVisual("img-left", leftItem);
-      document.getElementById("tag-left").textContent = leftItem.tag;
-      document.getElementById("name-left").textContent = leftItem.name;
-      document.getElementById("desc-left").textContent = leftItem.desc;
-
-      // 更新右邊卡片
-      renderVisual("img-right", rightItem);
-      document.getElementById("tag-right").textContent = rightItem.tag;
-      document.getElementById("name-right").textContent = rightItem.name;
-      document.getElementById("desc-right").textContent = rightItem.desc;
-
-      // 重新觸發進場動畫
-      const cardLeft = document.getElementById("card-left");
-      const cardRight = document.getElementById("card-right");
-      cardLeft.classList.remove("animate-pop-in");
-      cardRight.classList.remove("animate-pop-in");
-      void cardLeft.offsetWidth;
-      void cardRight.offsetWidth;
-      cardLeft.classList.add("animate-pop-in");
-      cardRight.classList.add("animate-pop-in");
-    }
-
-    // 玩家點擊選擇其中一張卡片 (side: 0 為左, 1 為右)
-    function selectOption(side) {
-      const winner = currentRoundItems[matchIndex * 2 + side];
-      nextRoundItems.push(winner);
-      matchIndex++;
-      totalMatchesPlayed++;
-
-      // 檢查本輪是否全部比完
-      if (matchIndex * 2 >= currentRoundItems.length) {
-        if (nextRoundItems.length === 1) {
-          // 冠軍誕生！
-          showWinner(nextRoundItems[0]);
-          return;
+    // 監聽 Firestore 即時資料
+    async function subscribeFirestoreRoom(roomId) {
+      const ref = doc(db, "food_polls", roomId);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await setDoc(ref, { matches: DEFAULT_MATCHES, votes: {} });
+      }
+      unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
+        if (docSnap.exists()) {
+          roomData = docSnap.data();
+          if (!roomData.matches) roomData.matches = DEFAULT_MATCHES;
+          if (!roomData.votes) roomData.votes = {};
+          renderMatches();
         }
-        // 進入下一輪
-        currentRoundItems = [...nextRoundItems];
-        nextRoundItems = [];
-        matchIndex = 0;
-      }
-
-      renderCurrentMatch();
+      });
     }
 
-    // 顯示冠軍結果畫面與彩帶效果
-    function showWinner(winner) {
-      document.getElementById("game-screen").classList.add("hidden");
-      document.getElementById("result-screen").classList.remove("hidden");
-
-      renderVisual("winner-img", winner);
-      document.getElementById("winner-name").textContent = winner.name;
-      document.getElementById("winner-desc").textContent = winner.desc;
-
-      const randomQuote = WINNER_QUOTES[Math.floor(Math.random() * WINNER_QUOTES.length)];
-      document.getElementById("winner-quote").textContent = randomQuote;
-
-      launchConfetti();
-    }
-
-    // 簡單彩帶 (Confetti) 動畫
-    function launchConfetti() {
-      const colors = ["#f97316", "#f59e0b", "#ef4444", "#ec4899", "#10b981", "#3b82f6"];
-      for (let i = 0; i < 65; i++) {
-        const confetti = document.createElement("div");
-        confetti.className = "confetti";
-        confetti.style.left = Math.random() * 100 + "vw";
-        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-        confetti.style.width = (Math.random() * 8 + 6) + "px";
-        confetti.style.height = (Math.random() * 8 + 6) + "px";
-        confetti.style.animationDuration = (Math.random() * 2.5 + 2) + "s";
-        confetti.style.animationDelay = (Math.random() * 0.6) + "s";
-        document.body.appendChild(confetti);
-
-        setTimeout(() => confetti.remove(), 5200);
+    // 儲存資料
+    async function saveRoomData() {
+      if (db) {
+        const ref = doc(db, "food_polls", currentRoom);
+        await setDoc(ref, roomData);
+      } else {
+        localStorage.setItem(`food_poll_${currentRoom}`, JSON.stringify(roomData));
+        renderMatches();
       }
     }
 
-    // 重新開始
-    function restartGame() {
-      startGame();
+    function loadLocalRoom() {
+      const saved = localStorage.getItem(`food_poll_${currentRoom}`);
+      roomData = saved ? JSON.parse(saved) : { matches: DEFAULT_MATCHES, votes: {} };
+      renderMatches();
     }
 
-    // 網頁載入完成後自動開始
-    window.addEventListener("DOMContentLoaded", startGame);
+    // 投票 (每人每組限投 1 票，可改投)
+    window.voteOption = async function (matchId, side) {
+      if (!roomData.votes[matchId]) {
+        roomData.votes[matchId] = {};
+      }
+      roomData.votes[matchId][currentUser] = side;
+      showToast("已成功送出你的投票！");
+      await saveRoomData();
+    };
+
+    // 渲染所有 VS 卡片
+    function renderMatches() {
+      const container = document.getElementById("matches-container");
+      container.innerHTML = "";
+
+      roomData.matches.forEach((m, index) => {
+        const matchVotes = roomData.votes[m.id] || {};
+        const votersA = Object.keys(matchVotes).filter(u => matchVotes[u] === "a");
+        const votersB = Object.keys(matchVotes).filter(u => matchVotes[u] === "b");
+        const total = votersA.length + votersB.length;
+        const pctA = total ? Math.round((votersA.length / total) * 100) : 0;
+        const pctB = total ? Math.round((votersB.length / total) * 100) : 0;
+        const myVote = matchVotes[currentUser];
+
+        const card = document.createElement("div");
+        card.className = "glass-card rounded-3xl p-4 sm:p-5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-black text-orange-600 bg-orange-100 px-3 py-1 rounded-full">
+              對決組合 #${index + 1}
+            </span>
+            <span class="text-xs font-semibold text-stone-500">
+              ${total} 票
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 relative">
+            <!-- 選項 A -->
+            <button onclick="voteOption('${m.id}', 'a')" class="vote-card text-left p-3.5 sm:p-4 rounded-2xl border-2 ${myVote === 'a' ? 'border-orange-500 bg-orange-50 shadow-md' : 'border-stone-100 bg-white'}">
+              <div class="text-3xl sm:text-4xl mb-1.5">${m.a.emoji || '🍽️'}</div>
+              <div class="font-black text-sm sm:text-base text-stone-800 leading-snug">${escapeHtml(m.a.name)}</div>
+              ${myVote === 'a' ? '<span class="inline-block mt-1 text-[10px] font-bold text-white bg-orange-500 px-2 py-0.5 rounded-full">你已選擇 ✓</span>' : ''}
+              ${total > 0 ? `
+                <div class="mt-3">
+                  <div class="flex justify-between text-xs font-bold text-orange-700 mb-1">
+                    <span>${pctA}%</span>
+                    <span>${votersA.length} 票</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-orange-100 rounded-full overflow-hidden">
+                    <div class="bar-fill h-full bg-orange-500 rounded-full" style="width:${pctA}%"></div>
+                  </div>
+                  ${votersA.length ? `<p class="text-[11px] text-stone-500 mt-1.5 truncate">👥 ${votersA.map(escapeHtml).join('、')}</p>` : ''}
+                </div>
+              ` : ''}
+            </button>
+
+            <!-- VS 徽章 -->
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-rose-500 text-white font-black text-xs flex items-center justify-center shadow border-2 border-white pointer-events-none">
+              VS
+            </div>
+
+            <!-- 選項 B -->
+            <button onclick="voteOption('${m.id}', 'b')" class="vote-card text-left p-3.5 sm:p-4 rounded-2xl border-2 ${myVote === 'b' ? 'border-rose-500 bg-rose-50 shadow-md' : 'border-stone-100 bg-white'}">
+              <div class="text-3xl sm:text-4xl mb-1.5">${m.b.emoji || '🍽️'}</div>
+              <div class="font-black text-sm sm:text-base text-stone-800 leading-snug">${escapeHtml(m.b.name)}</div>
+              ${myVote === 'b' ? '<span class="inline-block mt-1 text-[10px] font-bold text-white bg-rose-500 px-2 py-0.5 rounded-full">你已選擇 ✓</span>' : ''}
+              ${total > 0 ? `
+                <div class="mt-3">
+                  <div class="flex justify-between text-xs font-bold text-rose-700 mb-1">
+                    <span>${pctB}%</span>
+                    <span>${votersB.length} 票</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-rose-100 rounded-full overflow-hidden">
+                    <div class="bar-fill h-full bg-rose-500 rounded-full" style="width:${pctB}%"></div>
+                  </div>
+                  ${votersB.length ? `<p class="text-[11px] text-stone-500 mt-1.5 truncate">👥 ${votersB.map(escapeHtml).join('、')}</p>` : ''}
+                </div>
+              ` : ''}
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // 結算最高票
+    window.showFinalResult = function () {
+      const tally = [];
+      roomData.matches.forEach((m) => {
+        const mv = roomData.votes[m.id] || {};
+        const countA = Object.values(mv).filter(v => v === "a").length;
+        const countB = Object.values(mv).filter(v => v === "b").length;
+        tally.push({ name: m.a.name, emoji: m.a.emoji, votes: countA });
+        tally.push({ name: m.b.name, emoji: m.b.emoji, votes: countB });
+      });
+
+      tally.sort((x, y) => y.votes - x.votes);
+      const top = tally[0];
+
+      document.getElementById("winner-emoji").textContent = top.emoji || "🎉";
+      document.getElementById("winner-title").textContent = top.name;
+      document.getElementById("winner-votes").textContent = `總計獲得：${top.votes} 票`;
+      document.getElementById("winner-joke").textContent = top.votes > 0
+        ? `全員一致拍板：走！去吃「${top.name}」囉！`
+        : `目前還沒人投票喔！快點選想吃的美食吧！`;
+
+      const summary = document.getElementById("summary-list");
+      summary.innerHTML = tally
+        .filter(item => item.votes > 0)
+        .map((item, i) => `
+          <div class="flex justify-between items-center">
+            <span>${i === 0 ? '🥇' : '•'} ${item.emoji} <strong>${escapeHtml(item.name)}</strong></span>
+            <span class="font-bold text-orange-600">${item.votes} 票</span>
+          </div>
+        `).join("") || `<p class="text-center text-stone-400">尚無投票紀錄。</p>`;
+
+      document.getElementById("result-modal").classList.remove("hidden");
+    };
+
+    window.closeResultModal = function () {
+      document.getElementById("result-modal").classList.add("hidden");
+    };
+
+    // 新增／管理菜色
+    window.openManageModal = function () {
+      document.getElementById("manage-modal").classList.remove("hidden");
+    };
+    window.closeManageModal = function () {
+      document.getElementById("manage-modal").classList.add("hidden");
+    };
+
+    window.addNewMatch = async function () {
+      const aName = document.getElementById("new-left-name").value.trim();
+      const aEmoji = document.getElementById("new-left-emoji").value.trim() || "🍽️";
+      const bName = document.getElementById("new-right-name").value.trim();
+      const bEmoji = document.getElementById("new-right-emoji").value.trim() || "🥤";
+
+      if (!aName || !bName) {
+        showToast("請填寫完整兩個選項的名稱！");
+        return;
+      }
+
+      roomData.matches.push({
+        id: "m_" + Date.now(),
+        a: { name: aName, emoji: aEmoji },
+        b: { name: bName, emoji: bEmoji }
+      });
+
+      document.getElementById("new-left-name").value = "";
+      document.getElementById("new-left-emoji").value = "";
+      document.getElementById("new-right-name").value = "";
+      document.getElementById("new-right-emoji").value = "";
+      closeManageModal();
+      showToast("已新增新的對決組合！");
+      await saveRoomData();
+    };
+
+    window.resetAllVotes = async function () {
+      roomData.votes = {};
+      closeManageModal();
+      showToast("已清空所有投票紀錄！");
+      await saveRoomData();
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
   </script>
 </body>
 </html>
